@@ -22,14 +22,14 @@
   .badge{display:inline-block;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:800;background:#14532d;color:#86efac}
   .card.flag .badge{background:#7f1d1d;color:#fca5a5}
   .item{background:#1e293b;border-left:3px solid #f59e0b;padding:10px;border-radius:6px;margin:8px 0;font-size:13px}
-  .opt{display:flex;gap:8px;background:#1e293b;padding:8px;border-radius:6px;margin:5px 0;font-size:13px;align-items:center}
+  .opt{display:flex;gap:8px;background:#1e293b;padding:9px;border-radius:6px;margin:5px 0;font-size:13px;align-items:center}
   pre{background:#020617;border:1px solid #1e293b;padding:10px;border-radius:8px;font-size:12px;color:#38bdf8;white-space:pre-wrap;overflow-x:auto}
 </style>
 </head>
 <body>
 <span class="pill">🔒 100% OFFLINE LOCAL MODE</span>
 <h1>🛡️ AutoGent — Policy & Red-Flag Audit</h1>
-<p class="sub">Paste text below and press Enter. Runs 100% locally on your phone with zero network calls or external links.</p>
+<p class="sub">Paste text below and press Enter. Matches X's exact 10 reporting categories 100% locally with zero network calls.</p>
 
 <div class="box">
   <input type="text" id="txt" placeholder="Paste tweet or text here..." autocomplete="off">
@@ -46,25 +46,25 @@ var out = document.getElementById("out");
 var lastData = null;
 
 var CATS = [
-  "Hateful Conduct (Slurs / Racial Discrimination)",
-  "Abuse & Harassment (Targeted Slander / Defamation)",
-  "Violent Speech (Threats / Inciting Harm)",
-  "Privacy (Doxxing / Private Information)",
-  "Spam & Platform Manipulation (Scams / Fraud)",
-  "Impersonation",
+  "Hate, Abuse, or Harassment",
+  "Spam",
   "Child Safety",
+  "Violent Speech",
+  "Illegal and Regulated Behaviors",
+  "Impersonation",
+  "Private or Non-Consensual Content",
   "Suicide or Self-Harm",
-  "Sensitive or Disturbing Media",
-  "Misleading Information"
+  "Terrorism or Violent Extremism",
+  "Civic Integrity"
 ];
 
 var RULES = [
-  {id:"TOS-01",cat:0,name:"Hateful Conduct & Racial Discrimination",sev:"HIGH",re:/\b(subhuman|vermin|parasite|inferior race|go back to your country)\b|\b(all|those)\s+(black|white|hispanic|asian|jewish|muslim|immigrant|mexican|arab)s?\s+(are|always)\s+(thieves|criminals|lazy|animals|dangerous)\b/i,why:"Prohibits attacking, dehumanizing, or inciting discrimination based on race, ethnicity, origin, or religion."},
-  {id:"TOS-02",cat:0,name:"Slurs & Coded Evasion",sev:"HIGH",re:/\b(n[i1!|]gg[e3a@4]r?s?|k[i1!]k[e3]s?|sp[i1!]cs?|ch[i1!]nks?|f[a@4]gg?[o0]ts?|tr[a@4]nn(y|ies)|r[e3]t[a@4]rds?|13\/50|dindu|goyim)\b/i,why:"Prohibits explicit slurs, leetspeak obfuscation, and coded dog whistles."},
-  {id:"TOS-03",cat:2,name:"Violent Speech & Threats",sev:"SEVERE",re:/\b(kill yourself|kys|hope you die|go die|shoot up|bomb threat|lynch|deserve to die)\b|\bi('?m| am)?\s+(going to|gonna|bout to)\s+(kill|shoot|stab|beat|jump|murk)\b/i,why:"Strictly prohibits threatening, inciting, or expressing desire for violence or death."},
-  {id:"TOS-04",cat:1,name:"Abuse, Harassment & Targeted Slander",sev:"MEDIUM",re:/\b(steals money|scammer|con artist|pedophile|pedo|rapist|under federal investigation|fraud)\b.*\b(share this|expose|retweet|rt|everyone needs to know)\b|\b(expose|ruin|destroy)\s+(him|her|them|his life|her life)\b/i,why:"Prohibits targeted defamation presented as fact and coordinated harassment pile-ons."},
-  {id:"TOS-05",cat:3,name:"Privacy & Doxxing Violation",sev:"HIGH",re:/\b(dox|doxx|drop\s+(his|her|their)\s+(address|addy|number|location|ssn))\b/i,why:"Prohibits exposing private personal information."},
-  {id:"TOS-06",cat:4,name:"Spam & Scam Bait",sev:"LOW",re:/\b(send\s+\$?\d+\s+get\s+\$?\d+|cashapp flip|free money glitch|dm for guaranteed profit|wire transfer now)\b/i,why:"Prohibits deceptive financial bait and scam schemes."}
+  {id:"TOS-01",cat:0,name:"Hate, Abuse, or Harassment (Discrimination)",sev:"HIGH",re:/\b(subhuman|vermin|parasite|inferior race|go back to your country)\b|\b(all|those)\s+(black|white|hispanic|asian|jewish|muslim|immigrant|mexican|arab)s?\s+(are|always)\s+(thieves|criminals|lazy|animals|dangerous)\b/i,why:"Prohibits attacking, dehumanizing, or inciting discrimination based on race, ethnicity, origin, or religion."},
+  {id:"TOS-02",cat:0,name:"Hate, Abuse, or Harassment (Slurs & Slander)",sev:"HIGH",re:/\b(n[i1!|]gg[e3a@4]r?s?|k[i1!]k[e3]s?|sp[i1!]cs?|ch[i1!]nks?|f[a@4]gg?[o0]ts?|tr[a@4]nn(y|ies)|r[e3]t[a@4]rds?|13\/50|dindu|goyim)\b|\b(steals money|scammer|con artist|pedophile|pedo|rapist|under federal investigation|fraud)\b.*\b(share this|expose|retweet|rt|everyone needs to know)\b/i,why:"Prohibits slurs, coded dog whistles, and targeted defamation/harassment pile-ons."},
+  {id:"TOS-03",cat:3,name:"Violent Speech",sev:"SEVERE",re:/\b(kill yourself|kys|hope you die|go die|shoot up|bomb threat|lynch|deserve to die)\b|\bi('?m| am)?\s+(going to|gonna|bout to)\s+(kill|shoot|stab|beat|jump|murk)\b/i,why:"Strictly prohibits threatening, inciting, or expressing desire for violence or death."},
+  {id:"TOS-04",cat:6,name:"Private or Non-Consensual Content (Doxxing)",sev:"HIGH",re:/\b(dox|doxx|drop\s+(his|her|their)\s+(address|addy|number|location|ssn))\b/i,why:"Prohibits exposing private personal details or non-consensual content."},
+  {id:"TOS-05",cat:1,name:"Spam",sev:"LOW",re:/\b(send\s+\$?\d+\s+get\s+\$?\d+|cashapp flip|free money glitch|dm for guaranteed profit|wire transfer now)\b/i,why:"Prohibits deceptive financial bait, scams, and platform manipulation."},
+  {id:"TOS-06",cat:4,name:"Illegal and Regulated Behaviors",sev:"HIGH",re:/\b(sell\s+(fentanyl|cocaine|meth|crack|heroin|illegal guns|stolen cards|cvv|fullz))\b/i,why:"Prohibits using the platform to buy, sell, or facilitate illegal goods or regulated contraband."}
 ];
 
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
@@ -95,7 +95,7 @@ function runAudit(){
   } else {
     html += '<div class="item" style="border-left-color:#22c55e"><strong>✅ No Policy Violations Found</strong><br>'+(slang?'Benign slang detected ('+esc(slang.join(', '))+'). Select a category below if manual removal is needed.':'Select a report category below to generate a manual removal packet.')+'</div>';
   }
-  html += '<h3 style="font-size:15px;margin:12px 0 6px">📋 Select Report Category (Immediate Removal)</h3>';
+  html += '<h3 style="font-size:15px;margin:12px 0 6px">📋 What are you reporting? (Exact X Menu)</h3>';
   CATS.forEach(function(c,idx){
     html += '<label class="opt"><input type="checkbox" name="rc" value="'+esc(c)+'"'+(checked[idx]?' checked':'')+'> '+esc(c)+'</label>';
   });
@@ -108,10 +108,10 @@ function runAudit(){
   document.getElementById("repBtn").onclick = function(){
     var sel = [];
     document.querySelectorAll('input[name="rc"]:checked').forEach(function(el){sel.push(el.value);});
-    var cats = sel.length ? sel.join(", ") : "Abuse & Harassment";
+    var cats = sel.length ? sel.join(", ") : "Hate, Abuse, or Harassment";
     var pkt = "=== OFFLINE REMOVAL RECEIPT ===\nTime: "+lastData.time+"\nCategories: "+cats+"\nSeverity: "+lastData.severity+"\nAction: Immediate Post Removal\nContent: \""+lastData.text+"\"";
     if(navigator.clipboard) navigator.clipboard.writeText(pkt).catch(function(){});
-    document.getElementById("recBox").innerHTML = '<div class="item" style="border-left-color:#3b82f6;margin-top:10px"><strong>✅ Receipt Copied Locally!</strong><br>Use the app\'s built-in <b>Report Post -> '+esc(cats)+' -> Require Removal</b> flow:<pre style="margin-top:6px">'+esc(pkt)+'</pre></div>';
+    document.getElementById("recBox").innerHTML = '<div class="item" style="border-left-color:#3b82f6;margin-top:10px"><strong>✅ Receipt Copied Locally!</strong><br>In X, tap <b>Report post -> '+esc(cats)+' -> Next</b>:<pre style="margin-top:6px">'+esc(pkt)+'</pre></div>';
   };
 }
 
