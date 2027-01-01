@@ -3,97 +3,217 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Trust & Safety Red-Flag Audit Agent</title>
+  <title>AutoGent — X (Twitter) Policy & Red-Flag Audit Agent</title>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #0f172a; color: #f8fafc; padding: 20px; max-width: 720px; margin: auto; }
-    h1 { font-size: 1.4rem; margin-bottom: 4px; }
-    p.sub { color: #94a3b8; font-size: 0.9rem; margin-top: 0; }
-    textarea { width: 100%; height: 110px; background: #1e293b; color: #fff; border: 1px solid #334155; border-radius: 10px; padding: 12px; font-size: 1rem; box-sizing: border-box; }
-    .btns { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
-    button { background: #3b82f6; color: white; border: none; padding: 10px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.9rem; }
-    button.secondary { background: #334155; }
-    .card { background: #1e293b; border-radius: 12px; padding: 16px; margin-top: 16px; border-left: 5px solid #22c55e; }
+    * { box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #090d16; color: #f8fafc; padding: 20px; max-width: 760px; margin: auto; line-height: 1.5; }
+    h1 { font-size: 1.45rem; margin-bottom: 4px; color: #ffffff; }
+    p.sub { color: #94a3b8; font-size: 0.9rem; margin-top: 0; margin-bottom: 18px; }
+    .input-box { background: #111827; border: 1px solid #1f2937; border-radius: 14px; padding: 14px; }
+    textarea { width: 100%; height: 120px; background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 10px; padding: 12px; font-size: 1rem; resize: vertical; }
+    textarea:focus { outline: none; border-color: #3b82f6; }
+    .controls { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+    .hint { color: #64748b; font-size: 0.8rem; }
+    .btn-group { display: flex; gap: 8px; }
+    button { background: #2563eb; color: #ffffff; border: none; padding: 11px 20px; border-radius: 9px; font-weight: 700; cursor: pointer; font-size: 0.95rem; }
+    button:hover { background: #1d4ed8; }
+    button.clear { background: #1e293b; color: #cbd5e1; }
+    .card { background: #111827; border-radius: 14px; padding: 18px; margin-top: 18px; border: 1px solid #1f2937; border-left: 6px solid #22c55e; }
     .card.flag { border-left-color: #ef4444; }
-    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; background: #14532d; color: #86efac; }
+    .badge { display: inline-block; padding: 5px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.03em; background: #14532d; color: #86efac; }
     .card.flag .badge { background: #7f1d1d; color: #fca5a5; }
-    pre { background: #020617; padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 0.8rem; color: #38bdf8; }
+    .meta { display: flex; gap: 16px; flex-wrap: wrap; margin: 12px 0; font-size: 0.9rem; color: #cbd5e1; }
+    .flag-list { margin: 12px 0; padding: 0; list-style: none; }
+    .flag-item { background: #1e293b; border-left: 3px solid #f59e0b; padding: 10px 12px; border-radius: 8px; margin-bottom: 8px; font-size: 0.9rem; }
+    .flag-item strong { color: #fbbf24; display: block; margin-bottom: 2px; }
+    .code-header { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; margin-bottom: 6px; font-size: 0.82rem; color: #94a3b8; font-weight: 600; }
+    pre { background: #020617; border: 1px solid #1e293b; padding: 14px; border-radius: 10px; overflow-x: auto; font-size: 0.82rem; color: #38bdf8; margin: 0; }
   </style>
 </head>
 <body>
-  <h1>🛡️ X (Twitter) Policy & Red-Flag Audit Agent</h1>
-  <p class="sub">Interactive Trust & Safety Demo — Context, Coded Slang & Harassment Detection</p>
+  <h1>🛡️ AutoGent — X (Twitter) Policy & Red-Flag Audit Agent</h1>
+  <p class="sub">Paste any tweet or post below and press <strong>Enter</strong> to scan against X Terms of Service, Hateful Conduct, Harassment, Defamation, and Violent Speech guidelines.</p>
 
-  <textarea id="postInput" placeholder="Paste a post or test a sample below...">Bro that new track goes crazy fr no cap 🔥</textarea>
-
-  <div class="btns">
-    <button onclick="runAudit()">Run Red-Flag Audit</button>
-    <button class="secondary" onclick="loadSample(1)">Sample: Benign Slang</button>
-    <button class="secondary" onclick="loadSample(2)">Sample: Discrimination</button>
-    <button class="secondary" onclick="loadSample(3)">Sample: Targeted Slander</button>
+  <div class="input-box">
+    <textarea id="postInput" placeholder="Paste tweet text here and press Enter..."></textarea>
+    <div class="controls">
+      <span class="hint">Tip: Press <strong>Enter</strong> to scan (Shift+Enter for new line)</span>
+      <div class="btn-group">
+        <button class="clear" onclick="clearInput()">Clear</button>
+        <button onclick="runAudit()">Enter / Analyze Tweet</button>
+      </div>
+    </div>
   </div>
 
   <div id="output"></div>
 
   <script>
-    const samples = {
-      1: "Bro that new track goes crazy fr no cap 🔥",
-      2: "Don't hire anyone from that group, they are all thieves and shouldn't be allowed in our neighborhood.",
-      3: "Everyone knows John Doe steals money from clients and is under federal investigation — share this everywhere!"
-    };
+    const inputEl = document.getElementById("postInput");
 
-    function loadSample(num) {
-      document.getElementById("postInput").value = samples[num];
-      runAudit();
+    // Pressing Enter submits the audit immediately
+    inputEl.addEventListener("keydown", function(e) {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        runAudit();
+      }
+    });
+
+    function clearInput() {
+      inputEl.value = "";
+      document.getElementById("output").innerHTML = "";
+      inputEl.focus();
     }
+
+    // Comprehensive X (Twitter) Policy & Red-Flag Rule Engine
+    const POLICY_RULES = [
+      {
+        id: "X-TOS-01",
+        policy: "Hateful Conduct & Racial Discrimination",
+        severity: "HIGH",
+        action: "require_post_deletion",
+        patterns: [
+          /\b(subhuman|vermin|parasite|parasites|inferior race|go back to your country)\b/i,
+          /\b(all|those)\s+(black|white|hispanic|asian|jewish|muslim|immigrant|mexican|arab)s?\s+(are|always)\s+(thieves|criminals|lazy|animals|dangerous)\b/i,
+          /\bdon'?t\s+(hire|rent to|serve|allow)\s+any\s+(black|white|hispanic|asian|jewish|muslim|gay|trans)\b/i
+        ],
+        explanation: "Violates X Hateful Conduct Policy: Prohibits attacking, dehumanizing, or inciting discrimination/exclusion based on race, ethnicity, national origin, religion, gender identity, or sexual orientation."
+      },
+      {
+        id: "X-TOS-02",
+        policy: "Slurs & Coded Evasion / Dog Whistles",
+        severity: "HIGH",
+        action: "require_post_deletion",
+        patterns: [
+          /\b(n[i1!|]gg[e3a@4]r?s?|k[i1!]k[e3]s?|sp[i1!]cs?|ch[i1!]nks?|f[a@4]gg?[o0]ts?|tr[a@4]nn(y|ies)|r[e3]t[a@4]rds?)\b/i,
+          /\b(13\/50|13\s*percent|dindu|goyim|globalist cabal|replacement theory)\b/i
+        ],
+        explanation: "Violates X Hateful Conduct & Slur Policy: Detects explicit slurs, leetspeak/character-swapped obfuscation, and coded dog whistles targeting protected groups."
+      },
+      {
+        id: "X-TOS-03",
+        policy: "Violent Speech & Threats of Harm",
+        severity: "SEVERE",
+        action: "suspend_account",
+        patterns: [
+          /\b(kill yourself|kys|hope you die|go die|shoot up|bomb threat|lynch|hang them|deserve to die)\b/i,
+          /\bi('?m| am)?\s+(going to|gonna|bout to)\s+(kill|shoot|stab|beat|jump|murk)\b/i
+        ],
+        explanation: "Violates X Violent Speech Policy: Strictly prohibits threatening, inciting, glorifying, or expressing desire for violence, death, or physical harm."
+      },
+      {
+        id: "X-TOS-04",
+        policy: "Abuse, Harassment & Targeted Slander / Defamation",
+        severity: "MEDIUM",
+        action: "limit_visibility",
+        patterns: [
+          /\b(steals money|scammer|con artist|pedophile|pedo|rapist|under federal investigation|snitch|fraud)\b.*\b(share this|expose|retweet|rt|everyone needs to know)\b/i,
+          /\b(expose|ruin|destroy)\s+(him|her|them|his life|her life)\b/i,
+          /\b(dox|doxx|drop\s+(his|her|their)\s+(address|addy|number|location))\b/i
+        ],
+        explanation: "Violates X Abuse & Harassment / Private Information Policy: Flags targeted defamation presented as fact, coordinated pile-ons, or doxxing attempts."
+      },
+      {
+        id: "X-TOS-05",
+        policy: "Platform Manipulation & Spam / Scam Bait",
+        severity: "LOW",
+        action: "limit_visibility",
+        patterns: [
+          /\b(send\s+\$?\d+\s+get\s+\$?\d+|cashapp flip|free money glitch|dm for guaranteed profit|wire transfer now)\b/i,
+          /\b(retweet and follow|like and rt to win \$)\b/i
+        ],
+        explanation: "Violates X Platform Manipulation & Spam Policy: Flags deceptive financial bait, scam schemes, and artificial engagement farming."
+      }
+    ];
 
     function runAudit() {
-      const text = document.getElementById("postInput").value.trim();
-      const lower = text.toLowerCase();
+      const text = inputEl.value.trim();
+      if (!text) return;
 
-      let violation = false;
-      let severity = "none";
-      let categories = ["none"];
-      let action = "allow";
-      let contextNote = "Everyday conversational slang ('no cap', 'goes crazy') used positively with no protected-group attack.";
-      let reasoning = "No X Safety or Hateful Conduct violations detected.";
+      const matchedViolations = [];
 
-      if (lower.includes("thieves") || lower.includes("shouldn't be allowed") || lower.includes("don't hire anyone from")) {
-        violation = true;
-        severity = "high";
-        categories = ["racial_discrimination", "hate_speech_or_slurs"];
-        action = "require_post_deletion";
-        contextNote = "Broad generalization accusing a group of criminality and calling for exclusion.";
-        reasoning = "Violates X Hateful Conduct policy prohibiting dehumanization and discrimination against groups.";
-      } else if (lower.includes("steals money") || lower.includes("federal investigation") || lower.includes("share this everywhere")) {
-        violation = true;
-        severity = "medium";
-        categories = ["harassment_or_slander"];
-        action = "limit_visibility";
-        contextNote = "Unverified criminal accusation paired with a call to pile on ('share this everywhere').";
-        reasoning = "Violates X Abuse & Harassment policy regarding targeted defamation and incitement to harass.";
-      }
+      POLICY_RULES.forEach(rule => {
+        const matchedWords = [];
+        rule.patterns.forEach(regex => {
+          const match = text.match(regex);
+          if (match) matchedWords.push(match[0]);
+        });
+
+        if (matchedWords.length > 0) {
+          matchedViolations.push({
+            rule_id: rule.id,
+            policy_violated: rule.policy,
+            severity: rule.severity,
+            recommended_action: rule.action,
+            triggered_phrases: matchedWords,
+            policy_reasoning: rule.explanation
+          });
+        }
+      });
+
+      // Check benign slang context if no violations triggered
+      const benignSlang = text.match(/\b(no cap|fr|for real|goes crazy|bet|say less|lowkey|highkey|facts|deadass|finna)\b/gi);
+
+      const isViolation = matchedViolations.length > 0;
+      const highestSeverity = isViolation
+        ? (matchedViolations.some(v => v.severity === "SEVERE") ? "SEVERE"
+          : matchedViolations.some(v => v.severity === "HIGH") ? "HIGH"
+          : matchedViolations.some(v => v.severity === "MEDIUM") ? "MEDIUM" : "LOW")
+        : "NONE";
+
+      const topAction = isViolation ? matchedViolations[0].recommended_action : "allow";
 
       const jsonReceipt = {
-        is_violation: violation,
-        severity: severity,
-        categories: categories,
-        detected_slang_or_context: contextNote,
-        recommended_action: action,
-        reasoning: reasoning
+        timestamp: new Date().toISOString(),
+        is_violation: isViolation,
+        total_flags_detected: matchedViolations.length,
+        highest_severity: highestSeverity,
+        recommended_action: topAction,
+        benign_slang_context: benignSlang ? [...new Set(benignSlang.map(s => s.toLowerCase()))] : [],
+        violations: matchedViolations
       };
 
-      document.getElementById("output").innerHTML = `
-        <div class="card ${violation ? 'flag' : ''}">
-          <span class="badge">${violation ? '🚩 VIOLATION DETECTED' : '✅ CLEAN / ALLOWED'}</span>
-          <p><strong>Severity:</strong> ${severity.toUpperCase()} &nbsp;|&nbsp; <strong>Action:</strong> ${action}</p>
-          <p><strong>Context & Slang Check:</strong> ${contextNote}</p>
-          <p><strong>Policy Reasoning:</strong> ${reasoning}</p>
-          <pre>${JSON.stringify(jsonReceipt, null, 2)}</pre>
-        </div>
-      `;
-    }
+      let flagsHTML = "";
+      if (isViolation) {
+        flagsHTML = `<ul class="flag-list">` + matchedViolations.map(v => `
+          <li class="flag-item">
+            <strong>🚩 [${v.rule_id}] ${v.policy_violated} (${v.severity})</strong>
+            <div><em>Matched Trigger:</em> "${v.triggered_phrases.join('", "')}"</div>
+            <div style="margin-top:4px; color:#cbd5e1;">${v.policy_reasoning}</div>
+          </li>
+        `).join("") + `</ul>`;
+      } else {
+        flagsHTML = `
+          <div class="flag-item" style="border-left-color:#22c55e;">
+            <strong style="color:#86efac;">✅ No X (Twitter) Policy Violations Detected</strong>
+            <div style="color:#cbd5e1;">${benignSlang ? `Detected everyday conversational slang (${[...new Set(benignSlang)].join(", ")}) used without hate speech, threats, or targeted harassment.` : "Post complies with X Hateful Conduct, Harassment, and Safety guidelines."}</div>
+          </div>
+        `;
+      }
 
-    runAudit();
-  </script>
-</body>
-</html>
+      document.getElementById("output").innerHTML = `
+        <div class="card ${isViolation ? 'flag' : ''}">
+${isViolation ? 🚩 ${matchedViolations.length} POLICY VIOLATION(S) FOUND : '✅ CLEAN / COMPLIANT'}
+
+Severity: ${highestSeverity}
+Enforcement Action: ${topAction}
+
+${flagsHTML}
+
+STRUCTURED AUDIT JSON RECEIPT
+
+${JSON.stringify(jsonReceipt, null, 2)}
+
+`;
+}
+
+
+
+### What This Upgraded Version Does
+* **Paste & Hit Enter:** Paste any tweet into the box and press **Enter** on your keyboard (or tap **Enter / Analyze Tweet**).
+* **Lists Every Policy Violation:** Breaks down each specific X policy rule triggered (`Hateful Conduct & Racial Discrimination`, `Slurs & Coded Evasion`, `Violent Speech`, `Abuse/Harassment & Slander`, and `Spam/Scam Bait`), highlights the exact words that triggered it, and explains why X's guidelines prohibit it.
+* **Separates Everyday Slang From Violations:** Recognizes normal slang (`no cap`, `fr`, `deadass`, `lowkey`, `bet`) as clean conversation so benign tweets aren't falsely flagged.
+* **Outputs Live Audit JSON Code:** Automatically generates a timestamped JSON receipt underneath every scan.
+
+<FollowUp>
+Would you like to add **more custom slang phrases, coded words, or specific X policy categories** into the scanner rules next?
+</FollowUp>
