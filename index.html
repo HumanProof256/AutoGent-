@@ -1,182 +1,123 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; frame-src 'none';" />
-  <title>AutoGent — Offline Policy & Red-Flag Audit</title>
-  <style>
-    * { box-sizing: border-box; }
-    body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #090d16; color: #f8fafc; padding: 18px; max-width: 740px; margin: auto; line-height: 1.5; }
-    h1 { font-size: 1.35rem; margin: 0 0 4px 0; }
-    p.sub { color: #94a3b8; font-size: 0.88rem; margin: 0 0 14px 0; }
-    .offline-pill { display: inline-block; background: #064e3b; color: #6ee7b7; font-size: 0.75rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; margin-bottom: 12px; }
-    form.box { background: #111827; border: 1px solid #1f2937; border-radius: 14px; padding: 14px; }
-    input[type="text"] { width: 100%; background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 10px; padding: 14px; font-size: 1rem; margin-bottom: 10px; }
-    input[type="text"]:focus { outline: none; border-color: #3b82f6; }
-    .btn-row { display: flex; gap: 8px; }
-    button { background: #2563eb; color: #fff; border: none; padding: 12px 18px; border-radius: 9px; font-weight: 700; cursor: pointer; font-size: 0.95rem; flex: 1; }
-    button.clear { background: #1e293b; color: #cbd5e1; flex: 0 0 auto; }
-    button.danger { background: #dc2626; margin-top: 12px; width: 100%; }
-    .card { background: #111827; border-radius: 14px; padding: 16px; margin-top: 16px; border: 1px solid #1f2937; border-left: 6px solid #22c55e; }
-    .card.flag { border-left-color: #ef4444; }
-    .badge { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; background: #14532d; color: #86efac; }
-    .card.flag .badge { background: #7f1d1d; color: #fca5a5; }
-    .meta { margin: 10px 0; font-size: 0.88rem; color: #cbd5e1; }
-    .flag-item { background: #1e293b; border-left: 3px solid #f59e0b; padding: 10px 12px; border-radius: 8px; margin-bottom: 8px; font-size: 0.88rem; }
-    .flag-item strong { color: #fbbf24; display: block; margin-bottom: 2px; }
-    .report-box { background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 12px; margin-top: 14px; }
-    .report-box h3 { margin: 0 0 8px 0; font-size: 0.96rem; }
-    .report-opt { display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px; border-radius: 8px; background: #1e293b; margin-bottom: 6px; cursor: pointer; }
-    .report-opt input { margin-top: 3px; accent-color: #ef4444; width: 18px; height: 18px; }
-    .report-opt span strong { display: block; font-size: 0.9rem; color: #fff; }
-    .report-opt span small { color: #94a3b8; font-size: 0.78rem; }
-    .receipt-box { background: #172554; border: 1px solid #3b82f6; border-radius: 10px; padding: 12px; margin-top: 12px; font-size: 0.88rem; }
-    .code-label { margin: 14px 0 6px 0; font-size: 0.78rem; color: #94a3b8; font-weight: 700; }
-    pre { background: #020617; border: 1px solid #1e293b; padding: 12px; border-radius: 10px; overflow-x: auto; font-size: 0.78rem; color: #38bdf8; margin: 0; white-space: pre-wrap; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none';">
+<title>AutoGent — Offline Policy Audit</title>
+<style>
+  *{box-sizing:border-box}
+  body{font-family:-apple-system,sans-serif;background:#090d16;color:#f8fafc;padding:16px;max-width:720px;margin:auto;line-height:1.4}
+  .pill{display:inline-block;background:#064e3b;color:#6ee7b7;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;margin-bottom:10px}
+  h1{font-size:20px;margin:0 0 6px}
+  .sub{color:#94a3b8;font-size:13px;margin:0 0 14px}
+  .box{background:#111827;border:1px solid #1f2937;border-radius:12px;padding:12px}
+  input[type=text]{width:100%;background:#0f172a;color:#fff;border:1px solid #334155;border-radius:8px;padding:12px;font-size:16px;margin-bottom:10px}
+  .row{display:flex;gap:8px}
+  button{background:#2563eb;color:#fff;border:0;padding:12px;border-radius:8px;font-weight:700;font-size:15px;flex:1;cursor:pointer}
+  button.clr{background:#1e293b;color:#cbd5e1;flex:0 0 80px}
+  button.red{background:#dc2626;width:100%;margin-top:10px}
+  .card{background:#111827;border-radius:12px;padding:14px;margin-top:14px;border:1px solid #1f2937;border-left:5px solid #22c55e}
+  .card.flag{border-left-color:#ef4444}
+  .badge{display:inline-block;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:800;background:#14532d;color:#86efac}
+  .card.flag .badge{background:#7f1d1d;color:#fca5a5}
+  .item{background:#1e293b;border-left:3px solid #f59e0b;padding:10px;border-radius:6px;margin:8px 0;font-size:13px}
+  .opt{display:flex;gap:8px;background:#1e293b;padding:8px;border-radius:6px;margin:5px 0;font-size:13px;align-items:center}
+  pre{background:#020617;border:1px solid #1e293b;padding:10px;border-radius:8px;font-size:12px;color:#38bdf8;white-space:pre-wrap;overflow-x:auto}
+</style>
 </head>
 <body>
-  <span class="offline-pill">🔒 100% OFFLINE LOCAL MODE — ZERO NETWORK CALLS</span>
-  <h1>🛡️ AutoGent — Policy & Red-Flag Audit Agent</h1>
-  <p class="sub">Paste text below and press <strong>Enter / Go</strong>. Everything runs locally on your device with zero external links or data transmission.</p>
+<span class="pill">🔒 100% OFFLINE LOCAL MODE</span>
+<h1>🛡️ AutoGent — Policy & Red-Flag Audit</h1>
+<p class="sub">Paste text below and press Enter. Runs 100% locally on your phone with zero network calls or external links.</p>
 
-  <form class="box" id="auditForm">
-    <input type="text" id="postInput" placeholder="Paste text here and press Enter..." autocomplete="off" />
-    <div class="btn-row">
-      <button type="submit" id="enterBtn">Enter / Analyze</button>
-      <button type="button" class="clear" id="clearBtn">Clear</button>
-    </div>
-  </form>
+<div class="box">
+  <input type="text" id="txt" placeholder="Paste tweet or text here..." autocomplete="off">
+  <div class="row">
+    <button type="button" id="goBtn">Enter / Analyze</button>
+    <button type="button" class="clr" id="clrBtn">Clear</button>
+  </div>
+</div>
+<div id="out"></div>
 
-  <div id="output"></div>
+<script>
+var txt = document.getElementById("txt");
+var out = document.getElementById("out");
+var lastData = null;
 
-  <script>
-    var form = document.getElementById("auditForm");
-    var inputEl = document.getElementById("postInput");
-    var outputEl = document.getElementById("output");
-    var clearBtn = document.getElementById("clearBtn");
-    var lastAudit = null;
+var CATS = [
+  "Hateful Conduct (Slurs / Racial Discrimination)",
+  "Abuse & Harassment (Targeted Slander / Defamation)",
+  "Violent Speech (Threats / Inciting Harm)",
+  "Privacy (Doxxing / Private Information)",
+  "Spam & Platform Manipulation (Scams / Fraud)",
+  "Impersonation",
+  "Child Safety",
+  "Suicide or Self-Harm",
+  "Sensitive or Disturbing Media",
+  "Misleading Information"
+];
 
-    var REPORT_MENU = [
-      { id: "hate", label: "Hateful Conduct", desc: "Slurs, racial discrimination, dehumanization, or attacks on protected groups." },
-      { id: "abuse", label: "Abuse & Harassment", desc: "Targeted insults, slander/defamation, coordinated pile-ons, or wishing harm." },
-      { id: "violent", label: "Violent Speech", desc: "Threats of violence, glorifying harm, or inciting physical attacks." },
-      { id: "privacy", label: "Privacy (Doxxing / Private Info)", desc: "Exposing home address, phone number, private records, or non-consensual media." },
-      { id: "spam", label: "Spam & Platform Manipulation", desc: "Financial scams, fake giveaways, deceptive links, or bot engagement." },
-      { id: "impersonation", label: "Impersonation", desc: "Pretending to be you, another person, or an organization." },
-      { id: "child_safety", label: "Child Safety", desc: "Any exploitation or endangerment of minors." },
-      { id: "self_harm", label: "Suicide or Self-Harm", desc: "Encouraging or instructing self-harm." },
-      { id: "sensitive", label: "Sensitive or Disturbing Media", desc: "Graphic violence or adult content without warnings." },
-      { id: "misleading", label: "Misleading Information", desc: "False claims likely to cause real-world harm." }
-    ];
+var RULES = [
+  {id:"TOS-01",cat:0,name:"Hateful Conduct & Racial Discrimination",sev:"HIGH",re:/\b(subhuman|vermin|parasite|inferior race|go back to your country)\b|\b(all|those)\s+(black|white|hispanic|asian|jewish|muslim|immigrant|mexican|arab)s?\s+(are|always)\s+(thieves|criminals|lazy|animals|dangerous)\b/i,why:"Prohibits attacking, dehumanizing, or inciting discrimination based on race, ethnicity, origin, or religion."},
+  {id:"TOS-02",cat:0,name:"Slurs & Coded Evasion",sev:"HIGH",re:/\b(n[i1!|]gg[e3a@4]r?s?|k[i1!]k[e3]s?|sp[i1!]cs?|ch[i1!]nks?|f[a@4]gg?[o0]ts?|tr[a@4]nn(y|ies)|r[e3]t[a@4]rds?|13\/50|dindu|goyim)\b/i,why:"Prohibits explicit slurs, leetspeak obfuscation, and coded dog whistles."},
+  {id:"TOS-03",cat:2,name:"Violent Speech & Threats",sev:"SEVERE",re:/\b(kill yourself|kys|hope you die|go die|shoot up|bomb threat|lynch|deserve to die)\b|\bi('?m| am)?\s+(going to|gonna|bout to)\s+(kill|shoot|stab|beat|jump|murk)\b/i,why:"Strictly prohibits threatening, inciting, or expressing desire for violence or death."},
+  {id:"TOS-04",cat:1,name:"Abuse, Harassment & Targeted Slander",sev:"MEDIUM",re:/\b(steals money|scammer|con artist|pedophile|pedo|rapist|under federal investigation|fraud)\b.*\b(share this|expose|retweet|rt|everyone needs to know)\b|\b(expose|ruin|destroy)\s+(him|her|them|his life|her life)\b/i,why:"Prohibits targeted defamation presented as fact and coordinated harassment pile-ons."},
+  {id:"TOS-05",cat:3,name:"Privacy & Doxxing Violation",sev:"HIGH",re:/\b(dox|doxx|drop\s+(his|her|their)\s+(address|addy|number|location|ssn))\b/i,why:"Prohibits exposing private personal information."},
+  {id:"TOS-06",cat:4,name:"Spam & Scam Bait",sev:"LOW",re:/\b(send\s+\$?\d+\s+get\s+\$?\d+|cashapp flip|free money glitch|dm for guaranteed profit|wire transfer now)\b/i,why:"Prohibits deceptive financial bait and scam schemes."}
+];
 
-    var RULES = [
-      {
-        id: "TOS-01",
-        key: "hate",
-        policy: "Hateful Conduct & Racial Discrimination",
-        severity: "HIGH",
-        action: "require_post_removal",
-        patterns: [
-          /\b(subhuman|vermin|parasite|parasites|inferior race|go back to your country)\b/i,
-          /\b(all|those)\s+(black|white|hispanic|asian|jewish|muslim|immigrant|mexican|arab)s?\s+(are|always)\s+(thieves|criminals|lazy|animals|dangerous)\b/i,
-          /\bdon'?t\s+(hire|rent to|serve|allow)\s+any\s+(black|white|hispanic|asian|jewish|muslim|gay|trans)\b/i
-        ],
-        reason: "Violates Hateful Conduct Policy: Prohibits attacking, dehumanizing, or inciting discrimination based on race, ethnicity, origin, religion, or gender."
-      },
-      {
-        id: "TOS-02",
-        key: "hate",
-        policy: "Slurs & Coded Evasion / Dog Whistles",
-        severity: "HIGH",
-        action: "require_post_removal",
-        patterns: [
-          /\b(n[i1!|]gg[e3a@4]r?s?|k[i1!]k[e3]s?|sp[i1!]cs?|ch[i1!]nks?|f[a@4]gg?[o0]ts?|tr[a@4]nn(y|ies)|r[e3]t[a@4]rds?)\b/i,
-          /\b(13\/50|13\s*percent|dindu|goyim|globalist cabal|replacement theory)\b/i
-        ],
-        reason: "Violates Slur & Coded Speech Policy: Detects explicit slurs, leetspeak obfuscation, and coded dog whistles."
-      },
-      {
-        id: "TOS-03",
-        key: "violent",
-        policy: "Violent Speech & Threats of Harm",
-        severity: "SEVERE",
-        action: "suspend_account_and_remove_post",
-        patterns: [
-          /\b(kill yourself|kys|hope you die|go die|shoot up|bomb threat|lynch|hang them|deserve to die)\b/i,
-          /\bi('?m| am)?\s+(going to|gonna|bout to)\s+(kill|shoot|stab|beat|jump|murk)\b/i
-        ],
-        reason: "Violates Violent Speech Policy: Strictly prohibits threatening, inciting, or expressing desire for violence or death."
-      },
-      {
-        id: "TOS-04",
-        key: "abuse",
-        policy: "Abuse, Harassment & Targeted Slander",
-        severity: "MEDIUM",
-        action: "require_post_removal",
-        patterns: [
-          /\b(steals money|scammer|con artist|pedophile|pedo|rapist|under federal investigation|snitch|fraud)\b.*\b(share this|expose|retweet|rt|everyone needs to know)\b/i,
-          /\b(expose|ruin|destroy)\s+(him|her|them|his life|her life)\b/i
-        ],
-        reason: "Violates Abuse & Harassment Policy: Flags targeted defamation presented as fact and coordinated harassment."
-      },
-      {
-        id: "TOS-05",
-        key: "privacy",
-        policy: "Privacy & Doxxing Violation",
-        severity: "HIGH",
-        action: "require_post_removal",
-        patterns: [
-          /\b(dox|doxx|drop\s+(his|her|their)\s+(address|addy|number|location|ssn))\b/i
-        ],
-        reason: "Violates Private Information Policy: Prohibits exposing private personal details."
-      },
-      {
-        id: "TOS-06",
-        key: "spam",
-        policy: "Spam & Scam Bait",
-        severity: "LOW",
-        action: "limit_visibility_or_remove",
-        patterns: [
-          /\b(send\s+\$?\d+\s+get\s+\$?\d+|cashapp flip|free money glitch|dm for guaranteed profit|wire transfer now)\b/i
-        ],
-        reason: "Violates Platform Manipulation & Spam Policy: Flags deceptive financial bait and scam schemes."
-      }
-    ];
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
 
-    function esc(str) {
-      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+function runAudit(){
+  var val = txt.value.trim();
+  if(!val) return;
+  var hits = [], checked = {};
+  RULES.forEach(function(r){
+    var m = val.match(r.re);
+    if(m){
+      checked[r.cat] = true;
+      hits.push({rule:r.id,policy:r.name,severity:r.sev,trigger:m[0],reason:r.why});
     }
+  });
+  var slang = val.match(/\b(no cap|fr|for real|goes crazy|bet|say less|lowkey|highkey|facts|deadass|finna)\b/gi);
+  var isFlag = hits.length > 0;
+  var sev = isFlag ? hits[0].severity : "NONE";
+  lastData = {mode:"OFFLINE_LOCAL",time:new Date().toISOString(),text:val,violation:isFlag,severity:sev,flags:hits};
 
-    function runAudit() {
-      var text = inputEl.value.trim();
-      if (!text) return;
+  var html = '<div class="card '+(isFlag?'flag':'')+'">';
+  html += '<span class="badge">'+(isFlag?'🚩 '+hits.length+' POLICY VIOLATION(S)':'✅ CLEAN / COMPLIANT')+'</span>';
+  html += '<p style="font-size:13px"><strong>Severity:</strong> '+sev+' | <strong>Storage:</strong> Local Device Only</p>';
+  if(isFlag){
+    hits.forEach(function(h){
+      html += '<div class="item"><strong>🚩 ['+h.rule+'] '+esc(h.policy)+' ('+h.severity+')</strong><br>Trigger: "'+esc(h.trigger)+'"<br>'+esc(h.reason)+'</div>';
+    });
+  } else {
+    html += '<div class="item" style="border-left-color:#22c55e"><strong>✅ No Policy Violations Found</strong><br>'+(slang?'Benign slang detected ('+esc(slang.join(', '))+'). Select a category below if manual removal is needed.':'Select a report category below to generate a manual removal packet.')+'</div>';
+  }
+  html += '<h3 style="font-size:15px;margin:12px 0 6px">📋 Select Report Category (Immediate Removal)</h3>';
+  CATS.forEach(function(c,idx){
+    html += '<label class="opt"><input type="checkbox" name="rc" value="'+esc(c)+'"'+(checked[idx]?' checked':'')+'> '+esc(c)+'</label>';
+  });
+  html += '<button type="button" class="red" id="repBtn">Generate Removal Receipt & Copy</button>';
+  html += '<div id="recBox"></div>';
+  html += '<p style="font-size:12px;color:#94a3b8;margin:12px 0 4px"><strong>AUDIT JSON CODE</strong></p>';
+  html += '<pre>'+esc(JSON.stringify(lastData,null,2))+'</pre></div>';
+  out.innerHTML = html;
 
-      var violations = [];
-      var suggested = {};
+  document.getElementById("repBtn").onclick = function(){
+    var sel = [];
+    document.querySelectorAll('input[name="rc"]:checked').forEach(function(el){sel.push(el.value);});
+    var cats = sel.length ? sel.join(", ") : "Abuse & Harassment";
+    var pkt = "=== OFFLINE REMOVAL RECEIPT ===\nTime: "+lastData.time+"\nCategories: "+cats+"\nSeverity: "+lastData.severity+"\nAction: Immediate Post Removal\nContent: \""+lastData.text+"\"";
+    if(navigator.clipboard) navigator.clipboard.writeText(pkt).catch(function(){});
+    document.getElementById("recBox").innerHTML = '<div class="item" style="border-left-color:#3b82f6;margin-top:10px"><strong>✅ Receipt Copied Locally!</strong><br>Use the app\'s built-in <b>Report Post -> '+esc(cats)+' -> Require Removal</b> flow:<pre style="margin-top:6px">'+esc(pkt)+'</pre></div>';
+  };
+}
 
-      for (var i = 0; i < RULES.length; i++) {
-        var r = RULES[i];
-        var hits = [];
-        for (var j = 0; j < r.patterns.length; j++) {
-          var m = text.match(r.patterns[j]);
-          if (m) hits.push(m[0]);
-        }
-        if (hits.length > 0) {
-          suggested[r.key] = true;
-          violations.push({
-            rule_id: r.id,
-            policy_violated: r.policy,
-            severity: r.severity,
-            recommended_action: r.action,
-            triggered_phrases: hits,
-            policy_reasoning: r.reason
-          });
-        }
-      }
-
-      var slangMatch = text.match(/\b(no cap|fr|for real|goes crazy|bet|say less|lowkey|highkey|facts|deadass|finna)\b/gi);
-      var isFlag = violations.length > 0;
-      var maxSev = "NONE";
-      if (isFlag) {
+document.getElementById("goBtn").onclick = runAudit;
+txt.onkeydown = function(e){if(e.key==="Enter"){e.preventDefault();runAudit();}};
+document.getElementById("clrBtn").onclick = function(){txt.value="";out.innerHTML="";txt.focus();};
+</script>
+</body>
+</html>
