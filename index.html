@@ -3,47 +3,48 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AutoGent — X Policy Audit & Report Generator</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; frame-src 'none';" />
+  <title>AutoGent — Offline Policy & Red-Flag Audit</title>
   <style>
     * { box-sizing: border-box; }
-    body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #090d16; color: #f8fafc; padding: 20px; max-width: 760px; margin: auto; line-height: 1.5; }
-    h1 { font-size: 1.4rem; margin-bottom: 4px; }
-    p.sub { color: #94a3b8; font-size: 0.9rem; margin-top: 0; margin-bottom: 16px; }
-    form.input-box { background: #111827; border: 1px solid #1f2937; border-radius: 14px; padding: 14px; }
+    body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #090d16; color: #f8fafc; padding: 18px; max-width: 740px; margin: auto; line-height: 1.5; }
+    h1 { font-size: 1.35rem; margin: 0 0 4px 0; }
+    p.sub { color: #94a3b8; font-size: 0.88rem; margin: 0 0 14px 0; }
+    .offline-pill { display: inline-block; background: #064e3b; color: #6ee7b7; font-size: 0.75rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; margin-bottom: 12px; }
+    form.box { background: #111827; border: 1px solid #1f2937; border-radius: 14px; padding: 14px; }
     input[type="text"] { width: 100%; background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 10px; padding: 14px; font-size: 1rem; margin-bottom: 10px; }
     input[type="text"]:focus { outline: none; border-color: #3b82f6; }
     .btn-row { display: flex; gap: 8px; }
     button { background: #2563eb; color: #fff; border: none; padding: 12px 18px; border-radius: 9px; font-weight: 700; cursor: pointer; font-size: 0.95rem; flex: 1; }
     button.clear { background: #1e293b; color: #cbd5e1; flex: 0 0 auto; }
     button.danger { background: #dc2626; margin-top: 12px; width: 100%; }
-    .card { background: #111827; border-radius: 14px; padding: 18px; margin-top: 18px; border: 1px solid #1f2937; border-left: 6px solid #22c55e; }
+    .card { background: #111827; border-radius: 14px; padding: 16px; margin-top: 16px; border: 1px solid #1f2937; border-left: 6px solid #22c55e; }
     .card.flag { border-left-color: #ef4444; }
-    .badge { display: inline-block; padding: 5px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 800; background: #14532d; color: #86efac; }
+    .badge { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; background: #14532d; color: #86efac; }
     .card.flag .badge { background: #7f1d1d; color: #fca5a5; }
-    .meta { margin: 12px 0; font-size: 0.9rem; color: #cbd5e1; }
-    .flag-item { background: #1e293b; border-left: 3px solid #f59e0b; padding: 10px 12px; border-radius: 8px; margin-bottom: 8px; font-size: 0.9rem; }
+    .meta { margin: 10px 0; font-size: 0.88rem; color: #cbd5e1; }
+    .flag-item { background: #1e293b; border-left: 3px solid #f59e0b; padding: 10px 12px; border-radius: 8px; margin-bottom: 8px; font-size: 0.88rem; }
     .flag-item strong { color: #fbbf24; display: block; margin-bottom: 2px; }
-    .report-box { background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 14px; margin-top: 16px; }
-    .report-box h3 { margin: 0 0 8px 0; font-size: 1rem; color: #f8fafc; }
-    .report-option { display: flex; align-items: flex-start; gap: 10px; padding: 9px 10px; border-radius: 8px; background: #1e293b; margin-bottom: 6px; cursor: pointer; }
-    .report-option input { margin-top: 4px; accent-color: #ef4444; width: 18px; height: 18px; }
-    .report-option span strong { display: block; font-size: 0.92rem; color: #fff; }
-    .report-option span small { color: #94a3b8; font-size: 0.8rem; }
-    .receipt-confirm { background: #172554; border: 1px solid #3b82f6; border-radius: 10px; padding: 14px; margin-top: 14px; }
-    .receipt-confirm a { color: #60a5fa; font-weight: 700; text-decoration: underline; }
-    .code-label { margin-top: 14px; margin-bottom: 6px; font-size: 0.8rem; color: #94a3b8; font-weight: 700; }
-    pre { background: #020617; border: 1px solid #1e293b; padding: 14px; border-radius: 10px; overflow-x: auto; font-size: 0.8rem; color: #38bdf8; margin: 0; white-space: pre-wrap; }
+    .report-box { background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 12px; margin-top: 14px; }
+    .report-box h3 { margin: 0 0 8px 0; font-size: 0.96rem; }
+    .report-opt { display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px; border-radius: 8px; background: #1e293b; margin-bottom: 6px; cursor: pointer; }
+    .report-opt input { margin-top: 3px; accent-color: #ef4444; width: 18px; height: 18px; }
+    .report-opt span strong { display: block; font-size: 0.9rem; color: #fff; }
+    .report-opt span small { color: #94a3b8; font-size: 0.78rem; }
+    .receipt-box { background: #172554; border: 1px solid #3b82f6; border-radius: 10px; padding: 12px; margin-top: 12px; font-size: 0.88rem; }
+    .code-label { margin: 14px 0 6px 0; font-size: 0.78rem; color: #94a3b8; font-weight: 700; }
+    pre { background: #020617; border: 1px solid #1e293b; padding: 12px; border-radius: 10px; overflow-x: auto; font-size: 0.78rem; color: #38bdf8; margin: 0; white-space: pre-wrap; }
   </style>
 </head>
 <body>
-  <h1>🛡️ AutoGent — X Policy Audit & Report Generator</h1>
-  <p class="sub">Paste a tweet (and optional tweet link) below, press <strong>Enter / Go</strong>, select X's reporting category, and generate a ready-to-submit takedown packet.</p>
+  <span class="offline-pill">🔒 100% OFFLINE LOCAL MODE — ZERO NETWORK CALLS</span>
+  <h1>🛡️ AutoGent — Policy & Red-Flag Audit Agent</h1>
+  <p class="sub">Paste text below and press <strong>Enter / Go</strong>. Everything runs locally on your device with zero external links or data transmission.</p>
 
-  <form class="input-box" id="auditForm">
-    <input type="text" id="postInput" placeholder="Paste tweet text here and press Enter..." autocomplete="off" />
-    <input type="text" id="tweetUrl" placeholder="Optional: Paste tweet link (https://x.com/...)" autocomplete="off" />
+  <form class="box" id="auditForm">
+    <input type="text" id="postInput" placeholder="Paste text here and press Enter..." autocomplete="off" />
     <div class="btn-row">
-      <button type="submit">Enter / Analyze Tweet</button>
+      <button type="submit" id="enterBtn">Enter / Analyze</button>
       <button type="button" class="clear" id="clearBtn">Clear</button>
     </div>
   </form>
@@ -51,29 +52,29 @@
   <div id="output"></div>
 
   <script>
-    const form = document.getElementById("auditForm");
-    const inputEl = document.getElementById("postInput");
-    const urlEl = document.getElementById("tweetUrl");
-    const outputEl = document.getElementById("output");
-    const clearBtn = document.getElementById("clearBtn");
+    var form = document.getElementById("auditForm");
+    var inputEl = document.getElementById("postInput");
+    var outputEl = document.getElementById("output");
+    var clearBtn = document.getElementById("clearBtn");
+    var lastAudit = null;
 
-    const X_REPORT_MENU = [
-      { id: "hate", label: "Hateful Conduct", desc: "Slurs, racial discrimination, dehumanization, or attacks based on race, religion, gender, or orientation." },
+    var REPORT_MENU = [
+      { id: "hate", label: "Hateful Conduct", desc: "Slurs, racial discrimination, dehumanization, or attacks on protected groups." },
       { id: "abuse", label: "Abuse & Harassment", desc: "Targeted insults, slander/defamation, coordinated pile-ons, or wishing harm." },
       { id: "violent", label: "Violent Speech", desc: "Threats of violence, glorifying harm, or inciting physical attacks." },
       { id: "privacy", label: "Privacy (Doxxing / Private Info)", desc: "Exposing home address, phone number, private records, or non-consensual media." },
       { id: "spam", label: "Spam & Platform Manipulation", desc: "Financial scams, fake giveaways, deceptive links, or bot engagement." },
-      { id: "impersonation", label: "Impersonation", desc: "Pretending to be you, another person, or a brand." },
-      { id: "child_safety", label: "Child Safety", desc: "Any exploitation or endangerment of minors (escalated immediately by X)." },
+      { id: "impersonation", label: "Impersonation", desc: "Pretending to be you, another person, or an organization." },
+      { id: "child_safety", label: "Child Safety", desc: "Any exploitation or endangerment of minors." },
       { id: "self_harm", label: "Suicide or Self-Harm", desc: "Encouraging or instructing self-harm." },
-      { id: "sensitive", label: "Sensitive or Disturbing Media", desc: "Graphic violence or adult content posted without warnings." },
-      { id: "misleading", label: "Misleading Information", desc: "False claims likely to cause real-world harm or civic interference." }
+      { id: "sensitive", label: "Sensitive or Disturbing Media", desc: "Graphic violence or adult content without warnings." },
+      { id: "misleading", label: "Misleading Information", desc: "False claims likely to cause real-world harm." }
     ];
 
-    const POLICY_RULES = [
+    var RULES = [
       {
-        id: "X-TOS-01",
-        reportKey: "hate",
+        id: "TOS-01",
+        key: "hate",
         policy: "Hateful Conduct & Racial Discrimination",
         severity: "HIGH",
         action: "require_post_removal",
@@ -82,11 +83,11 @@
           /\b(all|those)\s+(black|white|hispanic|asian|jewish|muslim|immigrant|mexican|arab)s?\s+(are|always)\s+(thieves|criminals|lazy|animals|dangerous)\b/i,
           /\bdon'?t\s+(hire|rent to|serve|allow)\s+any\s+(black|white|hispanic|asian|jewish|muslim|gay|trans)\b/i
         ],
-        explanation: "Violates X Hateful Conduct Policy: Prohibits attacking, dehumanizing, or inciting discrimination based on race, ethnicity, national origin, religion, or gender."
+        reason: "Violates Hateful Conduct Policy: Prohibits attacking, dehumanizing, or inciting discrimination based on race, ethnicity, origin, religion, or gender."
       },
       {
-        id: "X-TOS-02",
-        reportKey: "hate",
+        id: "TOS-02",
+        key: "hate",
         policy: "Slurs & Coded Evasion / Dog Whistles",
         severity: "HIGH",
         action: "require_post_removal",
@@ -94,11 +95,11 @@
           /\b(n[i1!|]gg[e3a@4]r?s?|k[i1!]k[e3]s?|sp[i1!]cs?|ch[i1!]nks?|f[a@4]gg?[o0]ts?|tr[a@4]nn(y|ies)|r[e3]t[a@4]rds?)\b/i,
           /\b(13\/50|13\s*percent|dindu|goyim|globalist cabal|replacement theory)\b/i
         ],
-        explanation: "Violates X Hateful Conduct & Slur Policy: Detects explicit slurs, character-swapped obfuscation, and coded dog whistles targeting protected groups."
+        reason: "Violates Slur & Coded Speech Policy: Detects explicit slurs, leetspeak obfuscation, and coded dog whistles."
       },
       {
-        id: "X-TOS-03",
-        reportKey: "violent",
+        id: "TOS-03",
+        key: "violent",
         policy: "Violent Speech & Threats of Harm",
         severity: "SEVERE",
         action: "suspend_account_and_remove_post",
@@ -106,11 +107,11 @@
           /\b(kill yourself|kys|hope you die|go die|shoot up|bomb threat|lynch|hang them|deserve to die)\b/i,
           /\bi('?m| am)?\s+(going to|gonna|bout to)\s+(kill|shoot|stab|beat|jump|murk)\b/i
         ],
-        explanation: "Violates X Violent Speech Policy: Strictly prohibits threatening, inciting, or expressing desire for violence or death."
+        reason: "Violates Violent Speech Policy: Strictly prohibits threatening, inciting, or expressing desire for violence or death."
       },
       {
-        id: "X-TOS-04",
-        reportKey: "abuse",
+        id: "TOS-04",
+        key: "abuse",
         policy: "Abuse, Harassment & Targeted Slander",
         severity: "MEDIUM",
         action: "require_post_removal",
@@ -118,136 +119,64 @@
           /\b(steals money|scammer|con artist|pedophile|pedo|rapist|under federal investigation|snitch|fraud)\b.*\b(share this|expose|retweet|rt|everyone needs to know)\b/i,
           /\b(expose|ruin|destroy)\s+(him|her|them|his life|her life)\b/i
         ],
-        explanation: "Violates X Abuse & Harassment Policy: Flags targeted defamation presented as fact and coordinated harassment pile-ons."
+        reason: "Violates Abuse & Harassment Policy: Flags targeted defamation presented as fact and coordinated harassment."
       },
       {
-        id: "X-TOS-05",
-        reportKey: "privacy",
+        id: "TOS-05",
+        key: "privacy",
         policy: "Privacy & Doxxing Violation",
         severity: "HIGH",
         action: "require_post_removal",
         patterns: [
           /\b(dox|doxx|drop\s+(his|her|their)\s+(address|addy|number|location|ssn))\b/i
         ],
-        explanation: "Violates X Private Information Policy: Prohibits publishing or threatening to expose private personal information."
+        reason: "Violates Private Information Policy: Prohibits exposing private personal details."
       },
       {
-        id: "X-TOS-06",
-        reportKey: "spam",
-        policy: "Spam & Financial Scam Bait",
+        id: "TOS-06",
+        key: "spam",
+        policy: "Spam & Scam Bait",
         severity: "LOW",
         action: "limit_visibility_or_remove",
         patterns: [
           /\b(send\s+\$?\d+\s+get\s+\$?\d+|cashapp flip|free money glitch|dm for guaranteed profit|wire transfer now)\b/i
         ],
-        explanation: "Violates X Platform Manipulation & Spam Policy: Flags deceptive financial bait and scam schemes."
+        reason: "Violates Platform Manipulation & Spam Policy: Flags deceptive financial bait and scam schemes."
       }
     ];
 
-    let lastAudit = null;
+    function esc(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
 
     function runAudit() {
-      const text = inputEl.value.trim();
-      const url = urlEl.value.trim();
+      var text = inputEl.value.trim();
       if (!text) return;
 
-      const matchedViolations = [];
-      const suggestedKeys = new Set();
+      var violations = [];
+      var suggested = {};
 
-      POLICY_RULES.forEach(rule => {
-        const matchedWords = [];
-        rule.patterns.forEach(regex => {
-          const match = text.match(regex);
-          if (match) matchedWords.push(match[0]);
-        });
-        if (matchedWords.length > 0) {
-          suggestedKeys.add(rule.reportKey);
-          matchedViolations.push({
-            rule_id: rule.id,
-            policy_violated: rule.policy,
-            severity: rule.severity,
-            recommended_action: rule.action,
-            triggered_phrases: matchedWords,
-            policy_reasoning: rule.explanation
+      for (var i = 0; i < RULES.length; i++) {
+        var r = RULES[i];
+        var hits = [];
+        for (var j = 0; j < r.patterns.length; j++) {
+          var m = text.match(r.patterns[j]);
+          if (m) hits.push(m[0]);
+        }
+        if (hits.length > 0) {
+          suggested[r.key] = true;
+          violations.push({
+            rule_id: r.id,
+            policy_violated: r.policy,
+            severity: r.severity,
+            recommended_action: r.action,
+            triggered_phrases: hits,
+            policy_reasoning: r.reason
           });
         }
-      });
+      }
 
-const benignSlang = text.match(/\b(no cap|fr|for real|goes crazy|bet|say less|lowkey|highkey|facts|deadass|finna)\b/gi);
-const isViolation = matchedViolations.length > 0;
-const highestSeverity = isViolation
-? (matchedViolations.some(v => v.severity === "SEVERE") ? "SEVERE"
-: matchedViolations.some(v => v.severity === "HIGH") ? "HIGH"
-: matchedViolations.some(v => v.severity === "MEDIUM") ? "MEDIUM" : "LOW")
-: "NONE";
-lastAudit = {
-timestamp: new Date().toISOString(),
-tweet_url: url || "Not provided",
-tweet_text: text,
-is_violation: isViolation,
-highest_severity: highestSeverity,
-violations: matchedViolations
-};
-const flagsHTML = isViolation
-? matchedViolations.map(v => <div class="flag-item"> <strong>🚩 [${v.rule_id}] ${v.policy_violated} (${v.severity})</strong> <div><em>Matched Trigger:</em> "${v.triggered_phrases.join('", "')}"</div> <div style="margin-top:4px; color:#cbd5e1;">${v.policy_reasoning}</div> </div>).join("")
-: <div class="flag-item" style="border-left-color:#22c55e;"> <strong style="color:#86efac;">✅ No Automatic Keyword Red Flags Detected</strong> <div style="color:#cbd5e1;">${benignSlang ? "Conversational slang detected (" + [...new Set(benignSlang)].join(", ") + "). You can still manually select a report category below if context is abusive." : "No automated rule triggered, or select a category below to build a manual X report."}</div> </div>;
-const reportOptionsHTML = X_REPORT_MENU.map(opt => `
-`).join("");
-outputEl.innerHTML = `
-<div class="card ${isViolation ? "flag" : ""}">
-${isViolation ? "🚩 " + matchedViolations.length + " POLICY VIOLATION(S) FOUND" : "✅ CLEAN / MANUAL REPORT READY"}
-Severity: ${highestSeverity}
-${flagsHTML}
-📋 Select X (Twitter) Report Category for Removal Request
-${reportOptionsHTML}
-Generate X Takedown Report & Copy Receipt
-
-STRUCTURED AUDIT JSON CODE
-${JSON.stringify(lastAudit, null, 2)}
-
-`;
-}
-function generateTakedownPacket() {
-const selected = Array.from(document.querySelectorAll('input[name="xReportCat"]:checked')).map(el => el.value);
-const categories = selected.length > 0 ? selected.join(", ") : "Abuse & Harassment";
-const reportSummary = [
-"=== X (TWITTER) SAFETY TAKEDOWN REPORT ===",
-"Timestamp: " + lastAudit.timestamp,
-"Post URL: " + lastAudit.tweet_url,
-"Selected X Report Categories: " + categories,
-"Severity Assessment: " + lastAudit.highest_severity,
-"Requested Action: Immediate Post Removal under X Rules & Terms of Service",
-"Reported Post Content: "" + lastAudit.tweet_text + """
-].join("\n");
-if (navigator.clipboard) {
-navigator.clipboard.writeText(reportSummary).catch(() => {});
-}
-document.getElementById("takedownResult").innerHTML = `
-
-✅ Takedown Report Packet Copied to Clipboard!
-1. In X, tap ⋯ on the post -> Report post -> choose ${categories}.
-2. Or submit directly via X's Official Violation Reporting Center and paste this receipt.
-${reportSummary}
-
-`;
-}
-form.addEventListener("submit", function(e) {
-e.preventDefault();
-runAudit();
-});
-clearBtn.addEventListener("click", function() {
-inputEl.value = "";
-urlEl.value = "";
-outputEl.innerHTML = "";
-inputEl.focus();
-});
-
-
-
-### What This Adds to Your App
-*   **Full 10-Category X Reporting Menu:** Automatically pre-checks the matching X report categories (`Hateful Conduct`, `Abuse & Harassment`, `Violent Speech`, `Privacy`, `Spam`, `Impersonation`, `Child Safety`, `Suicide or Self-Harm`, `Sensitive Media`, `Misleading Information`) [1.2.17] and lets you check or uncheck any category.
-*   **One-Tap Takedown Receipt & Clipboard Copy:** Tapping **Generate X Takedown Report & Copy Receipt** copies a formatted violation summary (with timestamp, tweet URL, selected X categories, and removal request) straight to your phone's clipboard and opens a direct link to [X's Official Violation Reporting Center](https://help.x.com/en/rules-and-policies/x-report-violation) [1.2.13].
-
-<FollowUp>
-Once you paste this into **`index.html`** and commit it, would you like to **test it on a sample tweet** or add **any custom slang/keyword triggers** to the detector?
-</FollowUp>
+      var slangMatch = text.match(/\b(no cap|fr|for real|goes crazy|bet|say less|lowkey|highkey|facts|deadass|finna)\b/gi);
+      var isFlag = violations.length > 0;
+      var maxSev = "NONE";
+      if (isFlag) {
