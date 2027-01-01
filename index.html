@@ -3,68 +3,49 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AutoGent — X (Twitter) Policy & Red-Flag Audit Agent</title>
+  <title>AutoGent — X Policy & Red-Flag Audit Agent</title>
   <style>
     * { box-sizing: border-box; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #090d16; color: #f8fafc; padding: 20px; max-width: 760px; margin: auto; line-height: 1.5; }
-    h1 { font-size: 1.45rem; margin-bottom: 4px; color: #ffffff; }
-    p.sub { color: #94a3b8; font-size: 0.9rem; margin-top: 0; margin-bottom: 18px; }
-    .input-box { background: #111827; border: 1px solid #1f2937; border-radius: 14px; padding: 14px; }
-    textarea { width: 100%; height: 120px; background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 10px; padding: 12px; font-size: 1rem; resize: vertical; }
-    textarea:focus { outline: none; border-color: #3b82f6; }
-    .controls { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
-    .hint { color: #64748b; font-size: 0.8rem; }
-    .btn-group { display: flex; gap: 8px; }
-    button { background: #2563eb; color: #ffffff; border: none; padding: 11px 20px; border-radius: 9px; font-weight: 700; cursor: pointer; font-size: 0.95rem; }
-    button:hover { background: #1d4ed8; }
-    button.clear { background: #1e293b; color: #cbd5e1; }
+    body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #090d16; color: #f8fafc; padding: 20px; max-width: 760px; margin: auto; line-height: 1.5; }
+    h1 { font-size: 1.4rem; margin-bottom: 4px; }
+    p.sub { color: #94a3b8; font-size: 0.9rem; margin-top: 0; margin-bottom: 16px; }
+    form.input-box { background: #111827; border: 1px solid #1f2937; border-radius: 14px; padding: 14px; }
+    input[type="text"] { width: 100%; background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 10px; padding: 14px; font-size: 1rem; }
+    input[type="text"]:focus { outline: none; border-color: #3b82f6; }
+    .btn-row { display: flex; gap: 8px; margin-top: 12px; }
+    button { background: #2563eb; color: #fff; border: none; padding: 12px 18px; border-radius: 9px; font-weight: 700; cursor: pointer; font-size: 0.95rem; flex: 1; }
+    button.clear { background: #1e293b; color: #cbd5e1; flex: 0 0 auto; }
     .card { background: #111827; border-radius: 14px; padding: 18px; margin-top: 18px; border: 1px solid #1f2937; border-left: 6px solid #22c55e; }
     .card.flag { border-left-color: #ef4444; }
-    .badge { display: inline-block; padding: 5px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.03em; background: #14532d; color: #86efac; }
+    .badge { display: inline-block; padding: 5px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 800; background: #14532d; color: #86efac; }
     .card.flag .badge { background: #7f1d1d; color: #fca5a5; }
-    .meta { display: flex; gap: 16px; flex-wrap: wrap; margin: 12px 0; font-size: 0.9rem; color: #cbd5e1; }
-    .flag-list { margin: 12px 0; padding: 0; list-style: none; }
+    .meta { margin: 12px 0; font-size: 0.9rem; color: #cbd5e1; }
     .flag-item { background: #1e293b; border-left: 3px solid #f59e0b; padding: 10px 12px; border-radius: 8px; margin-bottom: 8px; font-size: 0.9rem; }
     .flag-item strong { color: #fbbf24; display: block; margin-bottom: 2px; }
-    .code-header { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; margin-bottom: 6px; font-size: 0.82rem; color: #94a3b8; font-weight: 600; }
-    pre { background: #020617; border: 1px solid #1e293b; padding: 14px; border-radius: 10px; overflow-x: auto; font-size: 0.82rem; color: #38bdf8; margin: 0; }
+    .code-label { margin-top: 14px; margin-bottom: 6px; font-size: 0.8rem; color: #94a3b8; font-weight: 700; }
+    pre { background: #020617; border: 1px solid #1e293b; padding: 14px; border-radius: 10px; overflow-x: auto; font-size: 0.8rem; color: #38bdf8; margin: 0; }
   </style>
 </head>
 <body>
-  <h1>🛡️ AutoGent — X (Twitter) Policy & Red-Flag Audit Agent</h1>
-  <p class="sub">Paste any tweet or post below and press <strong>Enter</strong> to scan against X Terms of Service, Hateful Conduct, Harassment, Defamation, and Violent Speech guidelines.</p>
+  <h1>🛡️ AutoGent — X Policy & Red-Flag Audit Agent</h1>
+  <p class="sub">Paste any tweet or post below and hit <strong>Enter / Go</strong> to check X Terms, Hateful Conduct, Harassment, Slurs, Slander, and Violent Speech policies.</p>
 
-  <div class="input-box">
-    <textarea id="postInput" placeholder="Paste tweet text here and press Enter..."></textarea>
-    <div class="controls">
-      <span class="hint">Tip: Press <strong>Enter</strong> to scan (Shift+Enter for new line)</span>
-      <div class="btn-group">
-        <button class="clear" onclick="clearInput()">Clear</button>
-        <button onclick="runAudit()">Enter / Analyze Tweet</button>
-      </div>
+  <form class="input-box" id="auditForm">
+    <input type="text" id="postInput" placeholder="Paste tweet text here and press Enter..." autocomplete="off" />
+    <div class="btn-row">
+      <button type="submit">Enter / Analyze Tweet</button>
+      <button type="button" class="clear" id="clearBtn">Clear</button>
     </div>
-  </div>
+  </form>
 
   <div id="output"></div>
 
   <script>
+    const form = document.getElementById("auditForm");
     const inputEl = document.getElementById("postInput");
+    const outputEl = document.getElementById("output");
+    const clearBtn = document.getElementById("clearBtn");
 
-    // Pressing Enter submits the audit immediately
-    inputEl.addEventListener("keydown", function(e) {
-      if (e.key === "Enter" && !e.shiftKey) {
-        e.preventDefault();
-        runAudit();
-      }
-    });
-
-    function clearInput() {
-      inputEl.value = "";
-      document.getElementById("output").innerHTML = "";
-      inputEl.focus();
-    }
-
-    // Comprehensive X (Twitter) Policy & Red-Flag Rule Engine
     const POLICY_RULES = [
       {
         id: "X-TOS-01",
@@ -130,14 +111,12 @@
       if (!text) return;
 
       const matchedViolations = [];
-
       POLICY_RULES.forEach(rule => {
         const matchedWords = [];
         rule.patterns.forEach(regex => {
           const match = text.match(regex);
           if (match) matchedWords.push(match[0]);
         });
-
         if (matchedWords.length > 0) {
           matchedViolations.push({
             rule_id: rule.id,
@@ -150,16 +129,13 @@
         }
       });
 
-      // Check benign slang context if no violations triggered
       const benignSlang = text.match(/\b(no cap|fr|for real|goes crazy|bet|say less|lowkey|highkey|facts|deadass|finna)\b/gi);
-
       const isViolation = matchedViolations.length > 0;
       const highestSeverity = isViolation
         ? (matchedViolations.some(v => v.severity === "SEVERE") ? "SEVERE"
           : matchedViolations.some(v => v.severity === "HIGH") ? "HIGH"
           : matchedViolations.some(v => v.severity === "MEDIUM") ? "MEDIUM" : "LOW")
         : "NONE";
-
       const topAction = isViolation ? matchedViolations[0].recommended_action : "allow";
 
       const jsonReceipt = {
@@ -174,46 +150,43 @@
 
       let flagsHTML = "";
       if (isViolation) {
-        flagsHTML = `<ul class="flag-list">` + matchedViolations.map(v => `
-          <li class="flag-item">
+        flagsHTML = matchedViolations.map(v => `
+          <div class="flag-item">
             <strong>🚩 [${v.rule_id}] ${v.policy_violated} (${v.severity})</strong>
             <div><em>Matched Trigger:</em> "${v.triggered_phrases.join('", "')}"</div>
             <div style="margin-top:4px; color:#cbd5e1;">${v.policy_reasoning}</div>
-          </li>
-        `).join("") + `</ul>`;
+          </div>
+        `).join("");
       } else {
         flagsHTML = `
           <div class="flag-item" style="border-left-color:#22c55e;">
             <strong style="color:#86efac;">✅ No X (Twitter) Policy Violations Detected</strong>
-            <div style="color:#cbd5e1;">${benignSlang ? `Detected everyday conversational slang (${[...new Set(benignSlang)].join(", ")}) used without hate speech, threats, or targeted harassment.` : "Post complies with X Hateful Conduct, Harassment, and Safety guidelines."}</div>
+            <div style="color:#cbd5e1;">${benignSlang ? "Detected everyday conversational slang (" + [...new Set(benignSlang)].join(", ") + ") used without hate speech, threats, or targeted harassment." : "Post complies with X Hateful Conduct, Harassment, and Safety guidelines."}</div>
           </div>
         `;
       }
 
-      document.getElementById("output").innerHTML = `
-        <div class="card ${isViolation ? 'flag' : ''}">
-${isViolation ? 🚩 ${matchedViolations.length} POLICY VIOLATION(S) FOUND : '✅ CLEAN / COMPLIANT'}
+      outputEl.innerHTML = `
+        <div class="card ${isViolation ? "flag" : ""}">
+          <span class="badge">${isViolation ? "🚩 " + matchedViolations.length + " POLICY VIOLATION(S) FOUND" : "✅ CLEAN / COMPLIANT"}</span>
+          <div class="meta"><strong>Severity:</strong> ${highestSeverity} &nbsp;|&nbsp; <strong>Action:</strong> ${topAction}</div>
+          ${flagsHTML}
+          <div class="code-label">STRUCTURED AUDIT JSON RECEIPT</div>
+          <pre>${JSON.stringify(jsonReceipt, null, 2)}</pre>
+        </div>
+      `;
+    }
 
-Severity: ${highestSeverity}
-Enforcement Action: ${topAction}
+    form.addEventListener("submit", function(e) {
+      e.preventDefault();
+      runAudit();
+    });
 
-${flagsHTML}
-
-STRUCTURED AUDIT JSON RECEIPT
-
-${JSON.stringify(jsonReceipt, null, 2)}
-
-`;
-}
-
-
-
-### What This Upgraded Version Does
-* **Paste & Hit Enter:** Paste any tweet into the box and press **Enter** on your keyboard (or tap **Enter / Analyze Tweet**).
-* **Lists Every Policy Violation:** Breaks down each specific X policy rule triggered (`Hateful Conduct & Racial Discrimination`, `Slurs & Coded Evasion`, `Violent Speech`, `Abuse/Harassment & Slander`, and `Spam/Scam Bait`), highlights the exact words that triggered it, and explains why X's guidelines prohibit it.
-* **Separates Everyday Slang From Violations:** Recognizes normal slang (`no cap`, `fr`, `deadass`, `lowkey`, `bet`) as clean conversation so benign tweets aren't falsely flagged.
-* **Outputs Live Audit JSON Code:** Automatically generates a timestamped JSON receipt underneath every scan.
-
-<FollowUp>
-Would you like to add **more custom slang phrases, coded words, or specific X policy categories** into the scanner rules next?
-</FollowUp>
+    clearBtn.addEventListener("click", function() {
+      inputEl.value = "";
+      outputEl.innerHTML = "";
+      inputEl.focus();
+    });
+  </script>
+</body>
+</html>
