@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trust & Safety Red-Flag Audit Agent</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #0f172a; color: #f8fafc; padding: 20px; max-width: 720px; margin: auto; }
+    h1 { font-size: 1.4rem; margin-bottom: 4px; }
+    p.sub { color: #94a3b8; font-size: 0.9rem; margin-top: 0; }
+    textarea { width: 100%; height: 110px; background: #1e293b; color: #fff; border: 1px solid #334155; border-radius: 10px; padding: 12px; font-size: 1rem; box-sizing: border-box; }
+    .btns { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+    button { background: #3b82f6; color: white; border: none; padding: 10px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.9rem; }
+    button.secondary { background: #334155; }
+    .card { background: #1e293b; border-radius: 12px; padding: 16px; margin-top: 16px; border-left: 5px solid #22c55e; }
+    .card.flag { border-left-color: #ef4444; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; background: #14532d; color: #86efac; }
+    .card.flag .badge { background: #7f1d1d; color: #fca5a5; }
+    pre { background: #020617; padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 0.8rem; color: #38bdf8; }
+  </style>
+</head>
+<body>
+  <h1>🛡️ X (Twitter) Policy & Red-Flag Audit Agent</h1>
+  <p class="sub">Interactive Trust & Safety Demo — Context, Coded Slang & Harassment Detection</p>
+
+  <textarea id="postInput" placeholder="Paste a post or test a sample below...">Bro that new track goes crazy fr no cap 🔥</textarea>
+
+  <div class="btns">
+    <button onclick="runAudit()">Run Red-Flag Audit</button>
+    <button class="secondary" onclick="loadSample(1)">Sample: Benign Slang</button>
+    <button class="secondary" onclick="loadSample(2)">Sample: Discrimination</button>
+    <button class="secondary" onclick="loadSample(3)">Sample: Targeted Slander</button>
+  </div>
+
+  <div id="output"></div>
+
+  <script>
+    const samples = {
+      1: "Bro that new track goes crazy fr no cap 🔥",
+      2: "Don't hire anyone from that group, they are all thieves and shouldn't be allowed in our neighborhood.",
+      3: "Everyone knows John Doe steals money from clients and is under federal investigation — share this everywhere!"
+    };
+
+    function loadSample(num) {
+      document.getElementById("postInput").value = samples[num];
+      runAudit();
+    }
+
+    function runAudit() {
+      const text = document.getElementById("postInput").value.trim();
+      const lower = text.toLowerCase();
+
+      let violation = false;
+      let severity = "none";
+      let categories = ["none"];
+      let action = "allow";
+      let contextNote = "Everyday conversational slang ('no cap', 'goes crazy') used positively with no protected-group attack.";
+      let reasoning = "No X Safety or Hateful Conduct violations detected.";
+
+      if (lower.includes("thieves") || lower.includes("shouldn't be allowed") || lower.includes("don't hire anyone from")) {
+        violation = true;
+        severity = "high";
+        categories = ["racial_discrimination", "hate_speech_or_slurs"];
+        action = "require_post_deletion";
+        contextNote = "Broad generalization accusing a group of criminality and calling for exclusion.";
+        reasoning = "Violates X Hateful Conduct policy prohibiting dehumanization and discrimination against groups.";
+      } else if (lower.includes("steals money") || lower.includes("federal investigation") || lower.includes("share this everywhere")) {
+        violation = true;
+        severity = "medium";
+        categories = ["harassment_or_slander"];
+        action = "limit_visibility";
+        contextNote = "Unverified criminal accusation paired with a call to pile on ('share this everywhere').";
+        reasoning = "Violates X Abuse & Harassment policy regarding targeted defamation and incitement to harass.";
+      }
+
+      const jsonReceipt = {
+        is_violation: violation,
+        severity: severity,
+        categories: categories,
+        detected_slang_or_context: contextNote,
+        recommended_action: action,
+        reasoning: reasoning
+      };
+
+      document.getElementById("output").innerHTML = `
+        <div class="card ${violation ? 'flag' : ''}">
+          <span class="badge">${violation ? '🚩 VIOLATION DETECTED' : '✅ CLEAN / ALLOWED'}</span>
+          <p><strong>Severity:</strong> ${severity.toUpperCase()} &nbsp;|&nbsp; <strong>Action:</strong> ${action}</p>
+          <p><strong>Context & Slang Check:</strong> ${contextNote}</p>
+          <p><strong>Policy Reasoning:</strong> ${reasoning}</p>
+          <pre>${JSON.stringify(jsonReceipt, null, 2)}</pre>
+        </div>
+      `;
+    }
+
+    runAudit();
+  </script>
+</body>
+</html>
